@@ -6,6 +6,7 @@ matplotlib==3.11.2
 certifi==2026.11.20
 sentence-transformers==6.3.0
 torch==2.15.0
+threadpoolctl==3.8.0
 
 # Running the notebook and the tests
 ipykernel==7.4.0

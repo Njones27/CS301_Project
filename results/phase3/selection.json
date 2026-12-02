@@ -1,0 +1,455 @@
+{
+  "identity": {
+    "schema_version": 1,
+    "encoder": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "dimension": 384,
+      "max_seq_length": 256,
+      "normalized": true,
+      "cleaning": "collapse_whitespace_v1",
+      "device": "cpu",
+      "packages": {
+        "sentence-transformers": "6.3.0",
+        "transformers": "5.25.1",
+        "torch": "2.15.0",
+        "numpy": "2.5.5"
+      }
+    },
+    "k_grid": [
+      1,
+      3,
+      5,
+      7
+    ],
+    "C_grid": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sklearn": "1.9.1",
+    "split_sha256": "cacfb49d25dbfe8d249b873fbaca24f6d69acf97a17c6613749b892b8415bc71",
+    "data_sha256": "e91925570447a9804e845aba48c54f8b6eb86cf39b7e6bfda66b872a67859f0f",
+    "selection_rule": "mean validation macro-F1; smaller parameter on ties; kNN on method ties",
+    "voting": "sum max(cosine, 0); alphabetical vote ties; nearest if all weights zero"
+  },
+  "validation_only": true,
+  "train_messages": 7982,
+  "validation_messages": 1995,
+  "conditions": {
+    "fewshot": {
+      "knn_k": 1,
+      "multi_k": 3,
+      "logreg_C": 10.0,
+      "knn_validation_macro_f1": 0.80998613030815,
+      "logreg_validation_macro_f1": 0.840833864446514,
+      "selected_method": "embedding_logreg",
+      "backup_used": true
+    },
+    "full": {
+      "knn_k": 5,
+      "multi_k": 5,
+      "logreg_C": 10.0,
+      "knn_validation_macro_f1": 0.9115412205011503,
+      "logreg_validation_macro_f1": 0.9184717278585923,
+      "selected_method": "embedding_logreg",
+      "backup_used": true
+    }
+  },
+  "scores": [
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.8080286794465046
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.7835313630927063
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.7776313251692327
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.7733309252467724
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.7428476325520096
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.7959173173533194
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.829069745412087
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.831649737504107
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.8134165354219944
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.8071898160386479
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.7883017112153131
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.7716371324654456
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.7409803406566767
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.8030540665230851
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.8498040195891307
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.8485216388215252
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.8117441722096083
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.8070576710405378
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.7895769473579136
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.7742450861134167
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.721589792512797
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.7969645193202559
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.8299445082172678
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.8253065057147411
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.8006020398017086
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.7933685551498308
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.7868549216022036
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.7779614502149239
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.7281061418063322
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.7954380715997147
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.845782856652735
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.8431697214936701
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.8161392246609345
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.8068802132990552
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.7821719788169093
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.7677232413583516
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.7185714997506512
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.8024919201256082
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.8495681923613497
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.8517018883398813
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "knn",
+      "parameter": 1.0,
+      "macro_f1": 0.9050759022014138
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "knn",
+      "parameter": 3.0,
+      "macro_f1": 0.9044051049830563
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "knn",
+      "parameter": 5.0,
+      "macro_f1": 0.9115412205011503
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "knn",
+      "parameter": 7.0,
+      "macro_f1": 0.9068921115903615
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "embedding_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.7784427520896517
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "embedding_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.9011710611735705
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "embedding_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.9184717278585923
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "embedding_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.9179117994816576
+    }
+  ],
+  "ablation": [
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "multi_k": 3,
+      "k1_macro_f1": 0.8080286794465046,
+      "multi_macro_f1": 0.7835313630927063,
+      "delta_macro_f1": -0.02449731635379826
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "multi_k": 3,
+      "k1_macro_f1": 0.8134165354219944,
+      "multi_macro_f1": 0.8071898160386479,
+      "delta_macro_f1": -0.006226719383346513
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "multi_k": 3,
+      "k1_macro_f1": 0.8117441722096083,
+      "multi_macro_f1": 0.8070576710405378,
+      "delta_macro_f1": -0.004686501169070434
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "multi_k": 3,
+      "k1_macro_f1": 0.8006020398017086,
+      "multi_macro_f1": 0.7933685551498308,
+      "delta_macro_f1": -0.007233484651877786
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "multi_k": 3,
+      "k1_macro_f1": 0.8161392246609345,
+      "multi_macro_f1": 0.8068802132990552,
+      "delta_macro_f1": -0.009259011361879232
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "multi_k": 5,
+      "k1_macro_f1": 0.9050759022014138,
+      "multi_macro_f1": 0.9115412205011503,
+      "delta_macro_f1": 0.006465318299736511
+    }
+  ]
+}
