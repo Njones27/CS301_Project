@@ -55,14 +55,24 @@ The other three assignments are a proposal; swap freely, but keep one owner per 
 
 ## Mohandass Kannan: Phase 3, proposed approach, ablation, demo
 
-- [ ] Encode with frozen `sentence-transformers/all-MiniLM-L6-v2`, L2-normalize, cache embeddings to disk so re-runs are fast
-- [ ] Nearest-neighbor classifier with cosine similarity and similarity-weighted voting
-- [ ] Choose `k` from {1, 3, 5, 7} by validation macro-F1
-- [ ] Ablation: `k = 1` (no voting) against the validated multi-neighbor variant, same encoder and same labeled samples
-- [ ] Backup from the proposal: logistic regression on the same frozen embeddings. Decide on validation data whether it is used, before any test run
-- [ ] Demo: final notebook cell that routes two or three new messages and shows the nearest training examples; `demo.py` command-line version with a short README section
-- [ ] Report: 5 Methods (proposed approach, how `k` was chosen), 8 Ablation study
-- [ ] Review Artie's code
+- [x] Encode with frozen `sentence-transformers/all-MiniLM-L6-v2`, L2-normalize, cache embeddings to disk so re-runs are fast
+- [x] Nearest-neighbor classifier with cosine similarity and similarity-weighted voting
+- [x] Choose `k` from {1, 3, 5, 7} by validation macro-F1
+- [x] Ablation: `k = 1` (no voting) against the validated multi-neighbor variant, same encoder and same labeled samples
+- [x] Backup from the proposal: logistic regression on the same frozen embeddings. Decide on validation data whether it is used, before any test run
+- [x] Demo: final notebook cell that routes two or three new messages and shows the nearest training examples; `demo.py` command-line version with a short README section
+- [x] Report: 5 Methods (proposed approach, how `k` was chosen), 8 Ablation study
+- [ ] Review Artie's code (pending: `routing/evaluate.py` has not landed)
+
+Phase 3 implementation and validation outputs are in `routing/knn.py`, `routing/phase3.py`,
+`results/phase3/`, and the executed notebook. The few-example kNN selects `k=1`; full-data
+selects `k=5`. The embedding logistic regression backup (`C=10`) wins validation in both
+conditions and is selected before test evaluation. The paired ablation compares `k=1`
+against `k=3` for few-example and `k=5` for full-data. All these scores are validation-only;
+Artie's final test evaluation and Kevin's shared efficiency measurements remain pending.
+Report drafts: `report/05_methods_proposed.md`, `report/08_ablation.md`.
+AI assistance was used for this implementation, tests and draft prose; Mohandass should
+review the code and scientific claims and include this assistance in Contributions.
 
 ## Artie Reginelli: Phase 4, evaluation and report assembly
 
