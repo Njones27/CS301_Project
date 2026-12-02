@@ -1,0 +1,32 @@
+# Nathan's tasks (Phase 1: data and infrastructure)
+
+Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
+
+## Done
+
+- [x] Read the instructions handout, the proposal handout, the sample projects, and our proposal
+- [x] Break the work down by person against the final-submission requirements
+- [x] Repo scaffold: `routing/`, `tests/`, `scripts/`, `requirements.txt`, `.gitignore`, README
+- [x] `routing/data.py`: download with checksums, leakage removal, validation split, few-example samples, near-duplicate finder, label-audit helpers
+- [x] Freeze splits in `data/splits/splits_v1.json`
+- [x] Notebook Setup and Data sections, executed with outputs saved; stubs for the other phases
+- [x] Draft of report section 4 (`report/04_data.md`)
+- [x] Blank label-audit sheets for two reviewers
+
+## Still to do (needs a person)
+
+- [x] `data/audit/label_audit_reviewer_A.csv`: all 154 messages judged (141 correct, 10 ambiguous, 3 wrong). Drafted with an AI assistant; Nathan read the 13 flagged rows on 2026-12-02 and kept them all. Do not show the sheet to Kevin before he finishes sheet B.
+- [ ] Contributions section: say that the AI assistant drafted reviewer A's first pass
+- [ ] After Kevin finishes sheet B, discuss disagreements and fill in the **[pending]** paragraph of `report/04_data.md`
+- [ ] Confirm the teammate assignments in `WORK_BREAKDOWN.md` with the team
+- [ ] Review Kevin's baseline code
+- [ ] At the end: restart and run all, build the zip
+
+## Review
+
+- The proposal's dataset statistics all reproduce (10,003 / 3,080 messages, 77 intents, 35 to 187 per intent, 7 shared texts under the proposal's rule).
+- One deliberate change from the proposal: duplicate matching also ignores punctuation, so 26 training messages are removed for test leakage instead of 7. Reason and list are in the notebook.
+- Final sizes: 7,982 training, 1,995 validation, 3,080 test, 5 x 770 few-example.
+- Label audit, sheet A first pass: 13 of 154 labels flagged (8.4%). The 3 marked wrong are ids 5576, 4325, 9842. Several intents only fit by dataset convention (for example `get_physical_card` is used for card PIN questions); those are marked correct with a note.
+- The team work breakdown also lives as a Claude Doc: https://claude.ai/artifact/BBnX2YqDVQKS5ZQnMSiWzj
+- Verified by `python -m pytest` (11 checks) and by installing `requirements.txt` into a fresh environment in a clean copy of the repo and running the notebook end to end.

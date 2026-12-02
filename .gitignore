@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Downloaded by routing.data.download_raw(); never committed or zipped
+data/raw/
+# Caches written by later phases (embeddings, saved predictions go in results/ if small)
+data/cache/
