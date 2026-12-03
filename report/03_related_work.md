@@ -13,8 +13,8 @@ frozen splits, with test leakage removed and running time and cost reported alon
 
 **Label errors in BANKING77 (Ying and Thomas, 2022).** This study used two automated methods
 to flag suspicious labels and estimated that about 14% of the roughly 10,000 training messages
-may be mislabeled. Removing the flagged messages raised their classifier's F1-score by 4.5
-points. This matters for our evaluation because a share of the "errors" any model makes may be
+may be mislabeled. Removing the flagged messages improved their classifier's F1-score by 4.5%,
+as the paper reports it. This matters for our evaluation because a share of the "errors" any model makes may be
 label problems rather than model mistakes. Unlike that study, we do not relabel or remove data:
 two team members independently audit a stratified sample of 154 messages (section 4), and the
 error analysis (section 9) uses the audit to separate suspected label errors from real ones.
