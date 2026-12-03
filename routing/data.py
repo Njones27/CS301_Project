@@ -76,6 +76,16 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def splits_sha256(path: Path = SPLITS_PATH) -> str:
+    """SHA-256 of the frozen splits file, the same on every machine.
+
+    Saved tuning results record this to detect a changed split. Git on Windows can check
+    the file out with CRLF line endings, so those are folded to LF before hashing;
+    otherwise results saved on one platform look stale on another.
+    """
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def download_raw(raw_dir: Path = RAW_DIR) -> None:
     """Download train.csv and test.csv if missing, and verify their checksums."""
     raw_dir.mkdir(parents=True, exist_ok=True)

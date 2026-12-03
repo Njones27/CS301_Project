@@ -36,7 +36,7 @@
       4
     ],
     "sklearn": "1.9.1",
-    "split_sha256": "cacfb49d25dbfe8d249b873fbaca24f6d69acf97a17c6613749b892b8415bc71",
+    "split_sha256": "df548b0bb071ff6909b0d656449023c9ae5df8d318d23b7f123d44a9b6910bd8",
     "data_sha256": "e91925570447a9804e845aba48c54f8b6eb86cf39b7e6bfda66b872a67859f0f",
     "selection_rule": "mean validation macro-F1; smaller parameter on ties; kNN on method ties",
     "voting": "sum max(cosine, 0); alphabetical vote ties; nearest if all weights zero"
