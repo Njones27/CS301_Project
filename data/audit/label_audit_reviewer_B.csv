@@ -65,7 +65,8 @@ id,text,given_label,verdict,suggested_label,notes
 4073,I have a question regarding the PIN of the card?,get_physical_card,ambiguous,change_pin,General PIN question; nothing about getting a physical card
 4106,I'd prefer Mastercard.,visa_or_mastercard,correct,,
 4151,What cards do you offer?,visa_or_mastercard,correct,,
-4291,Will my friends be able to top up my account?,topping_up_by_card,ambiguous,receiving_money,"Asks whether friends can top up the account; no intent fits well, and it is not about topping up by card"4325,My money disappeared right when I tried to top up,topping_up_by_card,wrong,top_up_reverted,Money disappeared during a top-up; nothing about topping up by card
+4291,Will my friends be able to top up my account?,topping_up_by_card,ambiguous,receiving_money,"Asks whether friends can top up the account; no intent fits well, and it is not about topping up by card"
+4325,My money disappeared right when I tried to top up,topping_up_by_card,wrong,top_up_reverted,Money disappeared during a top-up; nothing about topping up by card
 4369,How many disposable virtual cards can you have?,disposable_card_limits,correct,,
 4456,Is there a transaction limit on a disposable card?,disposable_card_limits,correct,,
 4517,"I froze my account, but how do I order a replacement card?",compromised_card,correct,,

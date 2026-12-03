@@ -77,8 +77,10 @@ which Phase 4 loads with `routing.baselines.load_selection()`.
 Phase 3 routers are timed through `routing.timing:timing_router`, which turns the embedding
 cache off and loads the encoder in the constructor, so loading is not counted as fit time and
 every prediction includes encoding. Few-example timings use seed 0, since the five samples have
-the same size. Results for every method are saved to `results/phase2/timing.csv` (baselines)
+the same size. Results for every method are saved to `results/phase2/timing.csv`
 and reported in section 7, with the hardware they ran on **[pending: final machine]**.
+Timings vary by up to about 2× between runs on the same machine, so they are given as
+approximate.
 
 ## Sources to merge into the team's References
 
