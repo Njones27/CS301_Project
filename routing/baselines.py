@@ -23,7 +23,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
 
-from routing.data import FEWSHOT_SEEDS, ROOT, SPLITS_PATH, Splits, load_splits
+from routing.data import FEWSHOT_SEEDS, ROOT, Splits, load_splits, splits_sha256
 
 # Fixed before looking at any results: log-spaced, wide enough to cover both conditions.
 C_GRID = (0.01, 0.1, 1.0, 10.0, 100.0, 1000.0)
@@ -148,7 +148,7 @@ def _identity(splits: Splits, grid: Sequence[float] = C_GRID) -> dict:
         "C_grid": list(grid),
         "seeds": list(FEWSHOT_SEEDS),
         "sklearn": version("scikit-learn"),
-        "split_sha256": hashlib.sha256(SPLITS_PATH.read_bytes()).hexdigest(),
+        "split_sha256": splits_sha256(),
         "data_sha256": hashlib.sha256(json.dumps(
             {"train": fitting, "val": validation}, sort_keys=True,
         ).encode()).hexdigest(),
