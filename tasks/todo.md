@@ -12,6 +12,7 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 - [x] Notebook Setup and Data sections, executed with outputs saved; stubs for the other phases
 - [x] Draft of report section 4 (`report/04_data.md`)
 - [x] Blank label-audit sheets for two reviewers
+- [x] Saved tuning results load on every platform (branch `fix/portable-fingerprints`, 2026-12-02)
 - [x] `scripts/build_submission.py`: checks the submission checklist and builds the zip; tests in `tests/test_build_submission.py`
 
 ## Still to do (needs a person)
@@ -31,3 +32,6 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 - Label audit, sheet A first pass: 13 of 154 labels flagged (8.4%). The 3 marked wrong are ids 5576, 4325, 9842. Several intents only fit by dataset convention (for example `get_physical_card` is used for card PIN questions); those are marked correct with a note.
 - The team work breakdown also lives as a Claude Doc: https://claude.ai/artifact/BBnX2YqDVQKS5ZQnMSiWzj
 - Verified by `python -m pytest` (11 checks) and by installing `requirements.txt` into a fresh environment in a clean copy of the repo and running the notebook end to end.
+- Portable fingerprints (2026-12-02): `results/phase3/selection.json` was refused as stale on macOS, which stopped the notebook at the Phase 3 cell. Two causes: the splits fingerprint hashed raw file bytes (the saved value was the Windows CRLF form), and `transformers` was not pinned (saved 5.25.1, installed 5.25.0). Fix: `routing.data.splits_sha256()` folds CRLF to LF, `.gitattributes` keeps the splits file LF, `transformers==5.25.1` is pinned, and the stored fingerprint was migrated to the LF value. Mohandass's scores and choices are untouched. Checked: 23 tests pass, the notebook runs in a clean copy with 0 errors (it fails on unmodified `main`), and a CRLF copy of the splits file is accepted.
+- Open for Mohandass: recomputing Phase 3 on this Mac gives 0.9172 to 0.9199 for full-data embedding logistic regression at `C=100` depending on thread settings (his saved value is 0.9179), which straddles `C=10` at 0.9185. The frozen choice (`C=10`) stands, but the report should not present that margin as meaningful.
+- Open for Kevin: after this merges, `routing/baselines.py` should call `splits_sha256()` instead of hashing the file bytes itself.

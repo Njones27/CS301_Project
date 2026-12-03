@@ -15,7 +15,7 @@ import pandas as pd
 from sklearn.metrics import f1_score
 from threadpoolctl import threadpool_limits
 
-from routing.data import FEWSHOT_SEEDS, ROOT, SPLITS_PATH, load_splits
+from routing.data import FEWSHOT_SEEDS, ROOT, load_splits, splits_sha256
 from routing.knn import (
     C_GRID, K_GRID, EmbeddingLogisticRouter, FrozenEncoder, NearestNeighborRouter,
 )
@@ -45,7 +45,7 @@ def _identity(splits, encoder):
         "schema_version": SCHEMA_VERSION, "encoder": encoder.signature,
         "k_grid": K_GRID, "C_grid": C_GRID, "seeds": FEWSHOT_SEEDS,
         "sklearn": version("scikit-learn"),
-        "split_sha256": hashlib.sha256(SPLITS_PATH.read_bytes()).hexdigest(),
+        "split_sha256": splits_sha256(),
         "data_sha256": hashlib.sha256(json.dumps(
             {"train": fitting, "val": validation}, sort_keys=True,
         ).encode()).hexdigest(),
