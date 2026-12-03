@@ -85,6 +85,15 @@ def test_frozen_file_is_reproducible(raw):
     assert data.build_splits(*raw) == json.loads(data.SPLITS_PATH.read_text())
 
 
+def test_splits_fingerprint_ignores_line_endings(tmp_path):
+    lf = data.SPLITS_PATH.read_bytes().replace(b"\r\n", b"\n")
+    for name, content in (("lf.json", lf), ("crlf.json", lf.replace(b"\n", b"\r\n"))):
+        (tmp_path / name).write_bytes(content)
+    # Git for Windows may write CRLF; saved tuning results must not look stale because of it.
+    assert data.splits_sha256(tmp_path / "lf.json") == data.splits_sha256(tmp_path / "crlf.json")
+    assert data.splits_sha256() == data.splits_sha256(tmp_path / "lf.json")
+
+
 def test_similar_pairs():
     a = pd.DataFrame({"text": ["where is my card", "top up failed"], "label": ["x", "y"]})
     b = pd.DataFrame({"text": ["my card where is", "where is my new card", "hello"], "label": ["x", "x", "z"]})
