@@ -94,6 +94,31 @@ and classification instead of timing a disk-cache hit. Measure loading and fitti
 separately; Phase 3's validation scores do not establish the latency or cost targets.
 Report drafts are in `report/05_methods_proposed.md` and `report/08_ablation.md`.
 
+## Building the submission
+
+When the report is assembled, restart and run the notebook, then check and build:
+
+```bash
+python scripts/run_notebook.py banking77_routing.ipynb
+python scripts/build_submission.py --report path/to/report.pdf --check
+python scripts/build_submission.py --report path/to/report.pdf
+```
+
+`--check` runs every check and lists the files and their total size without writing anything.
+The last command writes `submission.zip` in this folder (`--output` changes the path), or
+prints one `FAIL` line per problem and writes nothing. It refuses when the report is missing or
+is not a PDF or Word file; when the notebook was not restarted and run top to bottom (a cell
+without an execution count, a saved error, counts that are not 1 to n), lacks one of the
+report's headings, or does not end with the demo cell; when `requirements.txt` has a package
+without `==version`; when a file is over 5 MB (`--max-mb`); and when anything looks like an API
+key, token, or password. `WARNING` lines (a section with no code cell) do not stop the build.
+
+The zip holds the report, the notebook, `requirements.txt`, this README, `demo.py`, `routing/`,
+`data/splits/`, `data/audit/`, `results/`, `scripts/`, and `tests/`. Downloads and caches
+(`data/raw/`, `data/cache/`, `.venv/`) never go in. The script cannot read the report, so check
+by hand that it has the title, all four names, sections 1 to 10, Contributions, and References,
+and that every number and figure in it appears in the notebook output.
+
 ## Layout
 
 | Path | What it is |
@@ -103,7 +128,9 @@ Report drafts are in `report/05_methods_proposed.md` and `report/08_ablation.md`
 | `data/splits/splits_v1.json` | Frozen split membership. Do not edit; every method loads this. |
 | `data/audit/` | Label-audit sheets for the two reviewers, plus the list of intents |
 | `tests/test_data.py` | Checks on the splits (no leakage, sizes, reproducibility) |
+| `tests/test_build_submission.py` | Checks on the packaging script, on small temporary trees |
 | `scripts/run_notebook.py` | Runs the notebook in a fresh kernel and saves the outputs |
+| `scripts/build_submission.py` | Checks the submission checklist and builds the zip for Canvas |
 | `report/` | Report drafts and figures |
 | `Project Docs/` | Course handouts and our proposal |
 

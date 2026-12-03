@@ -8,3 +8,6 @@ __pycache__/
 data/raw/
 # Caches written by later phases (embeddings, saved predictions go in results/ if small)
 data/cache/
+
+# Written by scripts/build_submission.py; upload it to Canvas, never commit it
+submission*.zip
