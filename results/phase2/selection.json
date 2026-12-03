@@ -1,0 +1,339 @@
+{
+  "identity": {
+    "schema_version": 1,
+    "features": "TfidfVectorizer(ngram_range=(1, 2)), fitted on each fitting set only",
+    "classifier": "LogisticRegression(C, max_iter=5000), L2, multinomial",
+    "C_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sklearn": "1.9.1",
+    "split_sha256": "df548b0bb071ff6909b0d656449023c9ae5df8d318d23b7f123d44a9b6910bd8",
+    "data_sha256": "e91925570447a9804e845aba48c54f8b6eb86cf39b7e6bfda66b872a67859f0f",
+    "metric": "macro-F1 over all 77 intents (labels=splits.labels, zero_division=0)",
+    "selection_rule": "mean validation macro-F1 (few-example: over the five seeds); smaller C on ties",
+    "majority_tie_break": "alphabetical, ignoring case"
+  },
+  "validation_only": true,
+  "train_messages": 7982,
+  "validation_messages": 1995,
+  "conditions": {
+    "fewshot": {
+      "tfidf_logreg_C": 10.0,
+      "tfidf_logreg_validation_macro_f1": 0.6431358228943002,
+      "majority_validation_macro_f1": 0.00041004875736005487
+    },
+    "full": {
+      "tfidf_logreg_C": 100.0,
+      "tfidf_logreg_validation_macro_f1": 0.8706423450242079,
+      "majority_validation_macro_f1": 0.0004729522446057879
+    }
+  },
+  "scores": [
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.00041004875736005487
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.5765917155070714
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.5862485235110397
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.6026374849772399
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.6336119782854944
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.6370259588006624
+    },
+    {
+      "condition": "fewshot",
+      "seed": 0,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.625025531298874
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.00041004875736005487
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.609047268743762
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.613696046576397
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.6246464210246372
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.6628134973502565
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.6616400636865951
+    },
+    {
+      "condition": "fewshot",
+      "seed": 1,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.6501040695585814
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.00041004875736005487
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.5777944715504909
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.59057281057807
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.6059903872431405
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.6388448396316829
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.6404822628545465
+    },
+    {
+      "condition": "fewshot",
+      "seed": 2,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.6297412627278213
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.00041004875736005487
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.5611323304139083
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.5697988206795725
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.58764243551496
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.6356067593034619
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.6325333048296548
+    },
+    {
+      "condition": "fewshot",
+      "seed": 3,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.6277319263686861
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.00041004875736005487
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.5843375485632288
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.5907968646170909
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.6056708189283075
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.6448020399006051
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.6430323945643663
+    },
+    {
+      "condition": "fewshot",
+      "seed": 4,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.6361446152655036
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "majority",
+      "parameter": null,
+      "macro_f1": 0.0004729522446057879
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 0.01,
+      "macro_f1": 0.06036122961348087
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 0.1,
+      "macro_f1": 0.6037246719500183
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 1.0,
+      "macro_f1": 0.8267851550909917
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 10.0,
+      "macro_f1": 0.8692195678967106
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 100.0,
+      "macro_f1": 0.8706423450242079
+    },
+    {
+      "condition": "full",
+      "seed": -1,
+      "method": "tfidf_logreg",
+      "parameter": 1000.0,
+      "macro_f1": 0.8610226109058234
+    }
+  ]
+}
