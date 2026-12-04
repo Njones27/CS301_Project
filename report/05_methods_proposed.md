@@ -78,6 +78,11 @@ Both original kNN and its ablation remain available for the final prespecified c
 Embedding logistic regression (C=10) is selected for both conditions. Few-example macro-F1
 is 0.840834 (sample SD 0.010467), compared with 0.809986 for the best kNN (k=1).
 Full-data macro-F1 is 0.918472, compared with 0.911541 for the best kNN (k=5).
+The saved full-data C=10 versus C=100 gap (about 0.06 percentage points) is smaller
+than the roughly 0.4-point numerical variation observed across thread configurations
+and machines in the Phase 3 review; we retain the frozen C=10 choice and do not
+interpret that margin as meaningful, while logistic regression remained ahead of
+kNN in all reported reruns.
 These are selection scores on validation, not unbiased estimates of test performance.
 They do not establish the promised improvement over TF-IDF: Kevin's baseline and Artie's
 single final test evaluation are still required. Efficiency and cost also await Kevin's

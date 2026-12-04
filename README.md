@@ -57,8 +57,13 @@ The first command downloads the pinned `sentence-transformers/all-MiniLM-L6-v2` 
 compares kNN `k = 1, 3, 5, 7` and embedding logistic regression `C = 0.1, 1, 10, 100`.
 It uses validation macro-F1 only, averaging all five seeds for the few-example condition.
 It saves every candidate score, the paired ablation, and the selected settings under
-`results/phase3/`. Re-runs load matching saved results; `--force` recomputes validation
-scores using cached embeddings. A changed data/model/package fingerprint requires a new run.
+`results/phase3/`. Re-runs load matching saved results. To recompute validation scores
+using cached embeddings, run `python -m routing.phase3 --force`. If a saved selection
+exists, this writes all rerun artifacts to a new `results/phase3/reruns/run-*` directory
+and prints its path; it never overwrites the frozen scores or choices. The demo and
+`build_router` continue using the frozen selection. A changed data/model/package
+fingerprint requires a compatible environment or a separately reviewed new experiment;
+`--force` does not make the original frozen selection compatible with that environment.
 The notebook shows these same tables and finishes with three new-message demonstrations.
 
 The current validation-selected model is embedding logistic regression (`C=10`) in both
@@ -67,6 +72,11 @@ the other frozen samples. It prints the intent and nearest **fitting** examples 
 similarities. For the backup, these examples illustrate embedding proximity, rather than
 the logistic regression decision. Similarities are not confidence probabilities. No model
 has an out-of-domain rejection rule. Large model/data/cache files must stay out of the zip.
+
+For full-data logistic regression, the saved C=10 versus C=100 gap is about 0.06
+percentage points, smaller than the roughly 0.4-point variation observed across
+thread configurations and machines. Keep the frozen C=10 choice; a rerun selecting
+C=100 does not establish a meaningful improvement. See report section 5 for the caveat.
 
 For Artie's final evaluation (do not tune on the test set):
 
@@ -85,7 +95,8 @@ full-data model. `method` can also be `knn`, `knn_1`, `knn_multi`, or `embedding
 to retain the original method and ablation in the prespecified final comparison.
 Each router supports `fit(texts, labels)` and `predict(texts) -> list[str]`;
 `build_router` returns an already fitted router, using training labels only.
-`routing.phase3.macro_f1` specifies `average="macro"`, all 77 labels, `zero_division=0`;
+`routing.metrics.macro_f1` (also available from `routing.phase3` and `routing.baselines`)
+specifies `average="macro"`, all 77 labels, `zero_division=0`;
 Artie's shared metric should use the same definition.
 
 For Kevin's timing measurements, set `router.encoder.use_cache = False` **after fitting**,

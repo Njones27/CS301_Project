@@ -229,7 +229,7 @@ def timing_router(kind: str = "knn", k: int = 1, C: float = 10.0):
     from routing.knn import EmbeddingLogisticRouter, FrozenEncoder, NearestNeighborRouter
 
     encoder = FrozenEncoder(use_cache=False)
-    encoder._load_model()  # FrozenEncoder only loads lazily; it has no public eager hook.
+    encoder.load()
     if kind == "knn":
         return NearestNeighborRouter(k=k, encoder=encoder)
     return EmbeddingLogisticRouter(C=C, encoder=encoder)

@@ -53,6 +53,11 @@ class FrozenEncoder:
             )},
         }
 
+    def load(self):
+        """Load the frozen model eagerly, without encoding inputs or using the cache."""
+        self._load_model()
+        return self
+
     def _load_model(self):
         if self._model is None:
             from sentence_transformers import SentenceTransformer
