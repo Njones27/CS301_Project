@@ -9,13 +9,13 @@ import hashlib
 import json
 from importlib.metadata import version
 from pathlib import Path
+from tempfile import mkdtemp
 
-import numpy as np
 import pandas as pd
-from sklearn.metrics import f1_score
 from threadpoolctl import threadpool_limits
 
 from routing.data import FEWSHOT_SEEDS, ROOT, load_splits, splits_sha256
+from routing.metrics import macro_f1
 from routing.knn import (
     C_GRID, K_GRID, EmbeddingLogisticRouter, FrozenEncoder, NearestNeighborRouter,
 )
@@ -27,14 +27,6 @@ DEMO_MESSAGES = (
     "I don't recognize a card payment on my account.",
     "How do I change my personal details in the app?",
 )
-
-
-def macro_f1(labels, predictions, intents):
-    """All 77 intents have equal weight; matches sklearn's macro F1 definition.
-
-    Artie's evaluation module can reuse this exact definition when it lands.
-    """
-    return float(f1_score(labels, predictions, labels=intents, average="macro", zero_division=0))
 
 
 def _identity(splits, encoder):
@@ -140,7 +132,9 @@ def run_validation(*, encoder=None, results_dir=RESULTS_DIR, force=False):
     """Save all candidate scores and model choices before any Phase 4 test run.
 
     Reuse the saved run only when the data, model revision, package versions and
-    experiment specification match. Use force=True to recompute validation scores.
+    experiment specification match. Use force=True to recompute validation scores;
+    when a saved selection exists, write to a new reruns/run-* directory instead
+    of replacing frozen scores or choices. build_router keeps using the frozen run.
     """
     encoder = encoder if encoder is not None else FrozenEncoder()
     splits = load_splits()
@@ -150,7 +144,11 @@ def run_validation(*, encoder=None, results_dir=RESULTS_DIR, force=False):
     if path.exists() and not force:
         saved = json.loads(path.read_text(encoding="utf-8"))
         if saved["identity"] != json.loads(json.dumps(identity)):
-            raise ValueError("Saved Phase 3 settings are stale. Rerun python -m routing.phase3 --force.")
+            raise ValueError(
+                "Saved Phase 3 settings are stale. Restore the frozen data/model/package "
+                "configuration, or use python -m routing.phase3 --force to save a separate "
+                "validation rerun for review; this will not replace the frozen settings."
+            )
         return saved
     # Limit CPU oversubscription on large-core machines, including PyTorch's OpenMP pool.
     import torch  # load before threadpoolctl enumerates native libraries
@@ -166,9 +164,17 @@ def run_validation(*, encoder=None, results_dir=RESULTS_DIR, force=False):
         "ablation": ablation.to_dict(orient="records"),
     }
     results_dir.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        # Numerical variation can change a winning parameter. A rerun is evidence
+        # for comparison, never authorization to replace the frozen experiment.
+        reruns = results_dir / "reruns"
+        reruns.mkdir(exist_ok=True)
+        results_dir = Path(mkdtemp(prefix="run-", dir=reruns))
+        path = results_dir / "selection.json"
     scores.to_csv(results_dir / "validation_scores.csv", index=False)
     ablation.to_csv(results_dir / "ablation.csv", index=False)
     path.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved Phase 3 results to {results_dir}", flush=True)
     return saved
 
 
@@ -223,12 +229,15 @@ def demo_routes(messages=DEMO_MESSAGES, *, condition="fewshot", seed=0, n_neighb
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--force", action="store_true", help="Recompute validation scores, reusing embeddings.")
+    parser.add_argument("--force", action="store_true", help=(
+        "Recompute validation scores, reusing embeddings; preserve existing frozen "
+        "results and save the rerun under results/phase3/reruns/run-*."
+    ))
     args = parser.parse_args()
     saved = run_validation(force=args.force)
     print(summarize_scores(pd.DataFrame(saved["scores"])).to_string(index=False))
     print(json.dumps(saved["conditions"], indent=2))
-    print("Saved validation-only choices; the official test set has not been evaluated.")
+    print("Saved validation-only results; the official test set has not been evaluated.")
 
 
 if __name__ == "__main__":
