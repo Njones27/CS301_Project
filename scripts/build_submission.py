@@ -27,6 +27,9 @@ Caches that appear whenever the code runs (`__pycache__`, `.ipynb_checkpoints`,
 "restart and run all" works. The forbidden-path check still runs on the final file list, so a
 later edit to INCLUDE cannot let downloads, the environment, or a cache into the zip.
 
+`results/phase3/reruns/` is skipped the same way. `python -m routing.phase3 --force` writes
+exploratory reruns there, and they must not accompany the frozen selection the notebook loads.
+
 Not checked here (a person must): the report's title, names, and sections; that every number
 and figure in the report appears in the notebook output; that the demo cell uses two or three
 new inputs; that steps over ten minutes load saved results. The report itself is not scanned
@@ -53,6 +56,7 @@ REQUIRED_HEADINGS = ("Data", "Methods", "Evaluation metrics", "Results", "Ablati
 
 SKIP_DIRS = {"__pycache__", ".ipynb_checkpoints", ".pytest_cache"}
 SKIP_FILES = (".DS_Store", "*.pyc")
+SKIP_PREFIXES = ("results/phase3/reruns/",)
 FORBIDDEN_DIRS = {"__pycache__", ".git", ".venv"}
 FORBIDDEN_PREFIXES = ("data/raw/", "data/cache/")
 
@@ -84,6 +88,7 @@ def collect(root, report=None, include=INCLUDE):
                 if p.is_file() and not SKIP_DIRS.intersection(p.relative_to(root).parts)
                 and not any(fnmatch.fnmatch(p.name, pattern) for pattern in SKIP_FILES)
             }
+            found = {name: p for name, p in found.items() if not name.startswith(SKIP_PREFIXES)}
             if not found:
                 problems.append(f"{name}/: contains no files")
             files.update(found)

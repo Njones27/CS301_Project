@@ -61,6 +61,7 @@ def repo(tmp_path):
         # Never wanted: skipped while collecting, or outside what is collected.
         "routing/__pycache__/data.cpython-312.pyc": "junk",
         "routing/.DS_Store": "junk",
+        "results/phase3/reruns/run-abc123/selection.json": "{}",
         ".ipynb_checkpoints/banking77_routing-checkpoint.ipynb": "{}",
         "data/raw/train.csv": "text,category\n",
         "data/cache/embeddings.npy": "junk",

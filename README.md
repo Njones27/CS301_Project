@@ -126,7 +126,8 @@ key, token, or password. `WARNING` lines (a section with no code cell) do not st
 
 The zip holds the report, the notebook, `requirements.txt`, this README, `demo.py`, `routing/`,
 `data/splits/`, `data/audit/`, `results/`, `scripts/`, and `tests/`. Downloads and caches
-(`data/raw/`, `data/cache/`, `.venv/`) never go in. The script cannot read the report, so check
+(`data/raw/`, `data/cache/`, `.venv/`) never go in, and neither do exploratory Phase 3 reruns
+(`results/phase3/reruns/`). The script cannot read the report, so check
 by hand that it has the title, all four names, sections 1 to 10, Contributions, and References,
 and that every number and figure in it appears in the notebook output.
 
