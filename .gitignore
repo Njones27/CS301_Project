@@ -8,3 +8,6 @@ __pycache__/
 data/raw/
 # Caches written by later phases (embeddings, saved predictions go in results/ if small)
 data/cache/
+
+# Exploratory Phase 3 reruns must not replace or accompany the frozen selection.
+results/phase3/reruns/
