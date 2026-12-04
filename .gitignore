@@ -11,3 +11,6 @@ data/cache/
 
 # Written by scripts/build_submission.py; upload it to Canvas, never commit it
 submission*.zip
+
+# Exploratory Phase 3 reruns must not replace or accompany the frozen selection.
+results/phase3/reruns/

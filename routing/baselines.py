@@ -21,9 +21,9 @@ from pathlib import Path
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score
 
-from routing.data import FEWSHOT_SEEDS, ROOT, SPLITS_PATH, Splits, load_splits
+from routing.data import FEWSHOT_SEEDS, ROOT, Splits, load_splits, splits_sha256
+from routing.metrics import macro_f1
 
 # Fixed before looking at any results: log-spaced, wide enough to cover both conditions.
 C_GRID = (0.01, 0.1, 1.0, 10.0, 100.0, 1000.0)
@@ -31,12 +31,6 @@ CONDITIONS = ("fewshot", "full")
 FULL_SEED = -1  # seed recorded for the single full-data run, as in results/phase3
 RESULTS_DIR = ROOT / "results" / "phase2"
 SCHEMA_VERSION = 1
-
-
-def macro_f1(y_true: Sequence[str], y_pred: Sequence[str], labels: Sequence[str]) -> float:
-    """Macro-F1 with every intent in ``labels`` weighted equally; same definition as
-    ``routing.phase3.macro_f1``. Swap for ``routing.evaluate.macro_f1`` once that exists."""
-    return float(f1_score(y_true, y_pred, labels=list(labels), average="macro", zero_division=0))
 
 
 # ------------------------------------------------------------------------ models
@@ -148,7 +142,7 @@ def _identity(splits: Splits, grid: Sequence[float] = C_GRID) -> dict:
         "C_grid": list(grid),
         "seeds": list(FEWSHOT_SEEDS),
         "sklearn": version("scikit-learn"),
-        "split_sha256": hashlib.sha256(SPLITS_PATH.read_bytes()).hexdigest(),
+        "split_sha256": splits_sha256(),
         "data_sha256": hashlib.sha256(json.dumps(
             {"train": fitting, "val": validation}, sort_keys=True,
         ).encode()).hexdigest(),

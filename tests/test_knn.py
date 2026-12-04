@@ -158,14 +158,25 @@ def test_settings_use_mean_across_seeds_and_explicit_tie_rules():
     assert phase3.choose_settings(scores)["full"]["backup_used"]
 
 
-def test_validation_handoff_never_encodes_test_and_reuses_saved_run(tmp_path, monkeypatch):
+@pytest.fixture
+def validation_setup(monkeypatch):
     train = pd.DataFrame({
         "text": [f"a{i}" for i in range(4)] + [f"b{i}" for i in range(4)],
         "label": ["a"] * 4 + ["b"] * 4,
     }, index=pd.Index(range(8), name="id"))
     val = pd.DataFrame({"text": ["a_val", "b_val"], "label": ["a", "b"]},
                        index=pd.Index([8, 9], name="id"))
-    splits = SimpleNamespace(train=train, val=val, labels=["a", "b"], fewshot=lambda seed: train)
+    # Distinct, noncontiguous subsets catch accidental full-data fitting and wrong
+    # indexing when transferring the cached full training embeddings to a sample.
+    samples = {seed: train.loc[[seed % 4, (seed + 1) % 4, 4 + seed % 4, 4 + (seed + 1) % 4]]
+               for seed in phase3.FEWSHOT_SEEDS}
+
+    class GuardedSplits(SimpleNamespace):
+        @property
+        def test(self):
+            pytest.fail("Phase 3 must never access the test partition.")
+
+    splits = GuardedSplits(train=train, val=val, labels=["a", "b"], fewshot=samples.__getitem__)
     monkeypatch.setattr(phase3, "load_splits", lambda: splits)
     monkeypatch.setattr(phase3, "K_GRID", (1, 3))
     monkeypatch.setattr(phase3, "C_GRID", (1.0,))
@@ -178,14 +189,119 @@ def test_validation_handoff_never_encodes_test_and_reuses_saved_run(tmp_path, mo
             assert all(text.startswith(("a", "b")) for text in texts)
             return np.array([[1, 0] if text.startswith("a") else [0, 1] for text in texts])
 
-    encoder = Encoder()
+    return splits, Encoder()
+
+
+def test_validation_handoff_never_encodes_test_and_reuses_saved_run(tmp_path, monkeypatch, validation_setup):
+    splits, encoder = validation_setup
     result = phase3.run_validation(encoder=encoder, results_dir=tmp_path)
     assert result["validation_only"]
     assert len(result["scores"]) == 18
     restored = phase3.run_validation(encoder=encoder, results_dir=tmp_path)
     assert restored == json.loads(json.dumps(result))
-    router = phase3.build_router(encoder=encoder, results_dir=tmp_path)
-    assert router.predict(["a_new", "b_new"]) == ["a", "b"]
+    fitted = []
+    original_fit = EmbeddingLogisticRouter.fit_embeddings
+
+    def record_fit(self, embeddings, labels):
+        fitted.append((embeddings.copy(), list(labels), self.C))
+        return original_fit(self, embeddings, labels)
+
+    monkeypatch.setattr(EmbeddingLogisticRouter, "fit_embeddings", record_fit)
+    for condition, seeds in (("fewshot", phase3.FEWSHOT_SEEDS), ("full", [0])):
+        frame = splits.train if condition == "full" else None
+        for seed in seeds:
+            expected = frame if frame is not None else splits.fewshot(seed)
+            for method in ("selected", "knn", "knn_1", "knn_multi", "embedding_logreg"):
+                router = phase3.build_router(condition=condition, seed=seed, method=method,
+                                             encoder=encoder, results_dir=tmp_path)
+                assert router.predict(["a_new", "b_new"]) == ["a", "b"]
+                if isinstance(router, NearestNeighborRouter):
+                    assert router.ids_ == expected.index.tolist()
+                    np.testing.assert_array_equal(router.embeddings_, encoder.encode(expected["text"]))
+                    assert router.texts_ == expected["text"].tolist()
+                else:
+                    embeddings, labels, C = fitted[-1]
+                    np.testing.assert_array_equal(embeddings, encoder.encode(expected["text"]))
+                    assert labels == expected["label"].tolist()
+                    assert C == result["conditions"][condition]["logreg_C"]
     encoder.signature = {"fake": "changed"}
     with pytest.raises(ValueError, match="stale"):
         phase3.run_validation(encoder=encoder, results_dir=tmp_path)
+
+
+@pytest.mark.parametrize("change_choice", [None, "C", "method"])
+def test_force_preserves_all_frozen_artifacts_and_isolates_reruns(
+        tmp_path, monkeypatch, validation_setup, change_choice):
+    _, encoder = validation_setup
+    real_score = phase3._score_candidates
+
+    def initial_score(splits, encoder):
+        scores = real_score(splits, encoder)
+        scores.loc[scores["method"] == "knn", "macro_f1"] = 0.8
+        scores.loc[scores["method"] == "embedding_logreg", "macro_f1"] = 0.9
+        return scores
+
+    monkeypatch.setattr(phase3, "_score_candidates", initial_score)
+    frozen = phase3.run_validation(encoder=encoder, results_dir=tmp_path)
+    names = ("selection.json", "validation_scores.csv", "ablation.csv")
+    original = {name: (tmp_path / name).read_bytes() for name in names}
+
+    def rescore(splits, encoder):
+        scores = initial_score(splits, encoder)
+        if change_choice == "method":
+            scores.loc[scores["method"] == "embedding_logreg", "macro_f1"] = 0
+        elif change_choice == "C":
+            scores.loc[scores["method"] == "embedding_logreg", "parameter"] = 100.0
+        return scores
+
+    monkeypatch.setattr(phase3, "_score_candidates", rescore)
+    # Different package/data fingerprints must not bypass the protection either.
+    encoder.signature = {"fake": "new environment"}
+    for _ in range(2):
+        rerun = phase3.run_validation(encoder=encoder, results_dir=tmp_path, force=True)
+        assert rerun["identity"]["encoder"] == encoder.signature
+        if change_choice == "method":
+            assert rerun["conditions"]["full"]["selected_method"] == "knn"
+            assert frozen["conditions"]["full"]["selected_method"] == "embedding_logreg"
+        elif change_choice == "C":
+            assert rerun["conditions"]["full"]["logreg_C"] == 100
+            assert frozen["conditions"]["full"]["logreg_C"] == 1
+        assert {name: (tmp_path / name).read_bytes() for name in names} == original
+    directories = list((tmp_path / "reruns").iterdir())
+    assert len(directories) == 2
+    for directory in directories:
+        assert all((directory / name).exists() for name in names)
+        assert json.loads((directory / "selection.json").read_text()) == json.loads(json.dumps(rerun))
+
+
+def test_failed_rerun_leaves_frozen_results_intact(tmp_path, monkeypatch, validation_setup):
+    _, encoder = validation_setup
+    phase3.run_validation(encoder=encoder, results_dir=tmp_path)
+    original = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+    def fail(*args):
+        raise RuntimeError("scoring failed")
+
+    monkeypatch.setattr(phase3, "_score_candidates", fail)
+    with pytest.raises(RuntimeError, match="scoring failed"):
+        phase3.run_validation(encoder=encoder, results_dir=tmp_path, force=True)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == original
+
+
+@pytest.mark.parametrize("method", ["knn", "embedding_logreg"])
+def test_demo_routes_uses_frozen_sample_and_distinguishes_explanations(
+        tmp_path, monkeypatch, validation_setup, method):
+    splits, encoder = validation_setup
+    phase3.run_validation(encoder=encoder, results_dir=tmp_path)
+    path = tmp_path / "selection.json"
+    saved = json.loads(path.read_text())
+    saved["conditions"]["fewshot"]["selected_method"] = method
+    path.write_text(json.dumps(saved))
+    monkeypatch.setattr(phase3, "FrozenEncoder", lambda: encoder)
+    rows = phase3.demo_routes(["a_new", "b_new"], seed=2, n_neighbors=2, results_dir=tmp_path)
+    assert [row["prediction"] for row in rows] == ["a", "b"]
+    for row in rows:
+        assert row["method"] == method
+        assert row["neighbors_explain_vote"] == (method == "knn")
+        assert len(row["neighbors"]) == 2
+        assert {n["id"] for n in row["neighbors"]} <= set(splits.fewshot(2).index)
