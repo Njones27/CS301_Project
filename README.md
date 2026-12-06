@@ -3,9 +3,11 @@
 CS 301 (Practical Programming for Artificial Intelligence) course project.
 Team: Mohandass Kannan, Nathan Jones, Kevin Nguyen, Artie Reginelli.
 
-We classify BANKING77 customer messages into 77 intents and ask whether sentence-embedding
-nearest neighbors beat TF-IDF logistic regression when only 10 labeled messages per intent
-are available. Who does what is in [WORK_BREAKDOWN.md](WORK_BREAKDOWN.md).
+We classify BANKING77 customer messages into 77 intents and ask whether pretrained sentence
+embeddings beat TF-IDF logistic regression when only 10 labeled messages per intent are
+available. The report is `final_report.pdf` (in the repository, `report/final_report.pdf`), and
+the notebook that produces every number in it is `banking77_routing.ipynb`. Who did what is in
+the report's Contributions section and, in the repository, [WORK_BREAKDOWN.md](WORK_BREAKDOWN.md).
 
 ## Setup
 
@@ -78,7 +80,7 @@ percentage points, smaller than the roughly 0.4-point variation observed across
 thread configurations and machines. Keep the frozen C=10 choice; a rerun selecting
 C=100 does not establish a meaningful improvement. See report section 5 for the caveat.
 
-For Artie's final evaluation (do not tune on the test set):
+How the final evaluation builds each fitted model (do not tune on the test set):
 
 ```python
 from routing.data import load_splits
@@ -86,7 +88,7 @@ from routing.phase3 import build_router
 
 splits = load_splits()
 router = build_router(condition="fewshot", seed=0, method="selected")
-# Phase 4 only, once choices for ALL methods are frozen:
+# run_evaluation.py did this once, after the choices for ALL methods were frozen:
 # predictions = router.predict(splits.test["text"])
 ```
 
@@ -97,23 +99,51 @@ Each router supports `fit(texts, labels)` and `predict(texts) -> list[str]`;
 `build_router` returns an already fitted router, using training labels only.
 `routing.metrics.macro_f1` (also available from `routing.phase3` and `routing.baselines`)
 specifies `average="macro"`, all 77 labels, `zero_division=0`;
-Artie's shared metric should use the same definition.
+`routing.evaluate.macro_f1`, used for the test scores, has the same definition.
 
-For Kevin's timing measurements, set `router.encoder.use_cache = False` **after fitting**,
+To time a router by hand, set `router.encoder.use_cache = False` **after fitting**,
 warm up the loaded encoder, then time `router.predict` on messages. This includes encoding
-and classification instead of timing a disk-cache hit. Measure loading and fitting
-separately; Phase 3's validation scores do not establish the latency or cost targets.
-Report drafts are in `report/05_methods_proposed.md` and `report/08_ablation.md`.
+and classification instead of timing a disk-cache hit. `scripts/time_baselines.py` (below)
+does this for every method and measures loading and fitting separately.
+
+## Other scripts
+
+The notebook is the only thing that has to be run. These scripts produced the saved results it
+loads, and none of them needs an API key.
+
+- `run_evaluation.py` scored every frozen configuration on the official test set and wrote
+  `results/phase4/` (one row per run in `run_scores.csv`, one row per test message and run in
+  `predictions.csv`; join `id` to `splits.test` for the message text). It was run once for the
+  baselines and the selected model, and once more with `--knn-only` for the nearest-neighbor
+  rows, which went to `results/phase4/knn_supplement/`. **Do not run it again:** the test set
+  is scored once, and the script stops if its output folder already exists.
+- `python -m routing.phase3` ran the validation tuning for the embedding methods and froze the
+  choices in `results/phase3/` (see above). Re-running it loads the saved results.
+- `scripts/time_baselines.py --hourly-rate 0.10` timed every method in a fresh process and
+  wrote `results/phase2/timing.csv`. The notebook loads that file instead of timing again,
+  because timings change from machine to machine. The hourly rate is an assumed figure.
+- `scripts/run_notebook.py banking77_routing.ipynb` is restart-and-run-all from the command
+  line: it runs the notebook in a fresh kernel and saves the outputs.
+- `report/build.py` joins the section files in `report/` into `report/final_report.pdf` (see
+  the next section). The `report/` folder is not part of the zip; only the PDF is.
+- `scripts/build_submission.py` checks the submission checklist and builds the zip.
+- `demo.py` routes messages from the command line (see above).
 
 ## Building the submission
 
-When the report is assembled, restart and run the notebook, then check and build:
+Restart and run the notebook, rebuild the report from its section files, then check and build:
 
 ```bash
 python scripts/run_notebook.py banking77_routing.ipynb
-python scripts/build_submission.py --report path/to/report.pdf --check
-python scripts/build_submission.py --report path/to/report.pdf
+python report/build.py
+python scripts/build_submission.py --report report/final_report.pdf --check
+python scripts/build_submission.py --report report/final_report.pdf
 ```
+
+`report/build.py` refuses to write the report unless it has the title, all four names, sections
+1 to 10 in order, Contributions, References, and an abstract of at most 150 words. It writes
+`report/final_report.html` and, when Chrome, Chromium, or Edge is installed, prints it to
+`report/final_report.pdf`; otherwise open the HTML in a browser and print it to PDF.
 
 `--check` runs every check and lists the files and their total size without writing anything.
 The last command writes `submission.zip` in this folder (`--output` changes the path), or
@@ -128,9 +158,9 @@ The zip holds the report, the notebook, `requirements.txt`, this README, `demo.p
 `run_evaluation.py` when it exists, `routing/`,
 `data/splits/`, `data/audit/`, `results/`, `scripts/`, and `tests/`. Downloads and caches
 (`data/raw/`, `data/cache/`, `.venv/`) never go in, and neither do exploratory Phase 3 reruns
-(`results/phase3/reruns/`). The script cannot read the report, so check
-by hand that it has the title, all four names, sections 1 to 10, Contributions, and References,
-and that every number and figure in it appears in the notebook output.
+(`results/phase3/reruns/`). The packaging script cannot read
+the report, so after any edit to it check by hand that every number and figure in it still
+appears in the notebook output.
 
 ## Layout
 
@@ -138,13 +168,20 @@ and that every number and figure in it appears in the notebook output.
 |---|---|
 | `banking77_routing.ipynb` | The notebook we submit. Headings match the report. |
 | `routing/data.py` | Download, leakage removal, splits, few-example samples, label-audit helpers |
+| `routing/baselines.py` | Majority-class and TF-IDF logistic regression baselines and their validation tuning |
+| `routing/knn.py`, `routing/phase3.py` | Frozen encoder, nearest-neighbor voting, embedding logistic regression, validation selection |
+| `routing/metrics.py`, `routing/evaluate.py` | Macro-F1, accuracy, per-intent scores, confusion counts |
+| `routing/timing.py` | Loading, fitting, latency, and memory measurements |
+| `run_evaluation.py` | The test-set evaluation. Already run; do not run it again. |
+| `demo.py` | Routes new messages from the command line |
+| `results/` | Saved tuning choices, timings, test scores, and test predictions that the notebook loads |
 | `data/splits/splits_v1.json` | Frozen split membership. Do not edit; every method loads this. |
 | `data/audit/` | Label-audit sheets for the two reviewers, plus the list of intents |
-| `tests/test_data.py` | Checks on the splits (no leakage, sizes, reproducibility) |
-| `tests/test_build_submission.py` | Checks on the packaging script, on small temporary trees |
+| `tests/` | Checks on the splits, each method, the metrics, the demo, and the packaging script |
 | `scripts/run_notebook.py` | Runs the notebook in a fresh kernel and saves the outputs |
+| `scripts/time_baselines.py` | Wrote `results/phase2/timing.csv` |
 | `scripts/build_submission.py` | Checks the submission checklist and builds the zip for Canvas |
-| `report/` | Report drafts and figures |
+| `report/` | Report sections, figures, `build.py`, and the assembled `final_report.pdf` |
 | `Project Docs/` | Course handouts and our proposal |
 
 ## Using the data
@@ -172,5 +209,5 @@ For every row:
 - `suggested_label`: when the verdict is `wrong` or `ambiguous`, the better intent from `data/audit/intents.txt`
 - `notes`: optional
 
-When both sheets are complete, re-run the notebook; the Label audit cell reports agreement and
-lists the disagreements to discuss.
+Both sheets are complete. The notebook's Label audit cell reports the agreement and lists the
+messages on which the reviewers differ.

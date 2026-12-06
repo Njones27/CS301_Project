@@ -14,3 +14,6 @@ submission*.zip
 
 # Exploratory Phase 3 reruns must not replace or accompany the frozen selection.
 results/phase3/reruns/
+
+# Intermediate page written by report/build.py; the PDF next to it is the report we submit
+report/final_report.html

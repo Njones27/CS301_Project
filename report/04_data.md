@@ -1,9 +1,8 @@
-# 4. Data (draft, Nathan)
+## 4. Data
 
 Every number below is printed in the Data section of `banking77_routing.ipynb`.
-Items marked **[pending]** wait on the manual label audit.
 
-## Dataset
+### Dataset
 
 We use BANKING77 [1, 2], a public set of English customer-support messages written for a
 banking app, released by PolyAI under a CC BY 4.0 license. Each message has exactly one of 77
@@ -26,7 +25,7 @@ Two examples from the training partition:
 These two intents show why the task is hard: both are about card delivery and share most of
 their vocabulary.
 
-## Removing leakage
+### Removing leakage
 
 No message text is repeated exactly, but some repeat with different capitalization, spacing,
 or punctuation. We treat two messages as the same text when they have the same words in the
@@ -35,10 +34,10 @@ as a word break, so `top-up` equals `top up`).
 
 Under this rule, 26 training messages match a test message. We removed all 26 from training
 and left the official test set unchanged. The proposal's weaker rule (lowercasing and
-collapsing whitespace only) finds 7 of them; the other 19 differ only in punctuation, most
+collapsing whitespace only) finds 7 of them; the others differ only in punctuation, most
 often `top-up` against `top up`.
 
-## Splits
+### Splits
 
 | Set | Messages | Per intent | Used for |
 |---|---|---|---|
@@ -47,7 +46,7 @@ often `top-up` against `top up`.
 | Test (official) | 3,080 | 40 | One final evaluation |
 | Few-example fitting set | 770 per seed | 10 | Fitting in the few-example condition |
 
-The 9,977 remaining training messages were divided once, with a fixed seed, into a training
+The remaining training messages were divided once, with a fixed seed, into a training
 partition and a validation set holding 19.3% to 20.4% of each intent. Messages with matching
 text always go to the same side, so no text appears in more than one of the three sets; the
 notebook asserts this. The dataset has no user identifiers, so we cannot check whether
@@ -62,14 +61,14 @@ total labeling budget.
 Split membership is stored in `data/splits/splits_v1.json`. A test rebuilds it from the raw
 files and checks that the result is identical.
 
-## Cleaning
+### Cleaning
 
 The only change to message text is trimming and collapsing whitespace, which affects 466
 training and 103 test messages (many begin with a line break). Case, spelling, and
 punctuation are kept as written. This step has no parameters, so nothing is learned from
 validation or test data. Labels are used exactly as released.
 
-## Near-duplicates
+### Near-duplicates
 
 After the exact matches are handled, some messages remain that are rewordings of one another.
 Counting pairs whose word sets have a Jaccard index of at least 0.9: 33 pairs between training
@@ -79,7 +78,7 @@ messages ("Delete my account now please." and "Please delete my account now.") a
 customers do repeat one another this closely. It is a limitation: a nearest-neighbor method
 can benefit from a near-twin in the training set.
 
-## Label quality
+### Label quality
 
 Two checks that need no model already show inconsistent labels. In training, "Has my top up
 gone through?" is labeled `pending_top_up` and "Has my top-up gone through?" is labeled
@@ -87,26 +86,22 @@ gone through?" is labeled `pending_top_up` and "Has my top-up gone through?" is 
 for top ups?" carry two different top-up charge intents. Four more near-duplicate pairs across
 splits are labeled differently. We never change official test labels.
 
-**[pending]** Two team members independently reviewed a stratified sample of 154 non-test
-messages, two per intent, marking each given label correct, wrong, or ambiguous. Agreement,
-Cohen's kappa, and the number of labels both reviewers marked wrong go here once the sheets in
-`data/audit/` are complete. Reviewer A's sheet is done (141 correct, 10 ambiguous, 3 wrong).
-It was drafted with an AI assistant, and Nathan read and kept the 13 flagged verdicts; say so
-here and in Contributions.
+Two team members independently reviewed a stratified sample of 154 non-test messages, two per
+intent, marking each given label correct, wrong, or ambiguous. Reviewer A marked 141 correct,
+10 ambiguous, and 3 wrong; reviewer B marked 138 correct, 12 ambiguous, and 4 wrong. The
+reviewers gave the same verdict on 94.8% of messages (Cohen's kappa 0.70), and both marked the
+same 3 labels wrong. The notebook lists the eight messages on which they differ; seven of them
+are a "correct" against an "ambiguous". We report those disagreements as they stand and did
+not merge them into one verdict. Reviewer A's first pass was drafted with an AI assistant, and
+the reviewer then read and kept the flagged verdicts. The sheets are in `data/audit/`. The
+audit suggests that a small share of BANKING77 labels are wrong or unclear, which fits the
+label-noise study in section 3, though our sample is far too small to estimate a rate.
 
-## Personal information
+### Personal information
 
 We scanned all 13,083 messages for email addresses, web addresses, @handles, and runs of six
 or more digits (account, card, or phone numbers) and found none. The examples quoted in this
 report contain no identifying details.
-
-## Changed since the proposal (for the Conclusion)
-
-- The proposal said we would remove training messages matching the test set after lowercasing
-  and collapsing whitespace (7 messages). We also ignore punctuation, which removes 26. The
-  extra 19 are the same messages with different punctuation, so leaving them in would have
-  leaked test text into training.
-- The proposal's dataset statistics were all reproduced exactly.
 
 ![Training messages per intent](figures/intent_sizes.png)
 

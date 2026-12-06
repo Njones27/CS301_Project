@@ -18,11 +18,14 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 ## Still to do (needs a person)
 
 - [x] `data/audit/label_audit_reviewer_A.csv`: all 154 messages judged (141 correct, 10 ambiguous, 3 wrong). Drafted with an AI assistant; Nathan read the 13 flagged rows on 2026-12-02 and kept them all. Do not show the sheet to Kevin before he finishes sheet B.
-- [ ] Contributions section: say that the AI assistant drafted reviewer A's first pass
-- [ ] After Kevin finishes sheet B, discuss disagreements and fill in the **[pending]** paragraph of `report/04_data.md`
+- [x] Contributions section: says that an AI assistant drafted reviewer A's first pass (`report/11_contributions.md`)
+- [x] Audit paragraph of `report/04_data.md` filled in from both sheets (94.8% agreement, kappa 0.70, 8 disagreements)
+- [ ] The report says the 8 audit disagreements are reported as they stand, not reconciled. If Nathan and Kevin do discuss them, update section 4 and the Conclusion
 - [ ] Confirm the teammate assignments in `WORK_BREAKDOWN.md` with the team
 - [ ] Review Kevin's baseline code
-- [ ] At the end: restart and run all, then `python scripts/build_submission.py --report <report>` (see README, "Building the submission")
+- [x] Final report assembled (`python report/build.py` writes `report/final_report.pdf`); notebook restarted and run all; `python scripts/build_submission.py --report report/final_report.pdf --check` passes
+- [ ] Each team member confirms their entry and the AI-use sentence in `report/11_contributions.md`
+- [ ] Build the zip (`python scripts/build_submission.py --report report/final_report.pdf`) and upload it to Canvas
 
 ## Review
 
@@ -35,3 +38,6 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 - Portable fingerprints (2026-12-02): `results/phase3/selection.json` was refused as stale on macOS, which stopped the notebook at the Phase 3 cell. Two causes: the splits fingerprint hashed raw file bytes (the saved value was the Windows CRLF form), and `transformers` was not pinned (saved 5.25.1, installed 5.25.0). Fix: `routing.data.splits_sha256()` folds CRLF to LF, `.gitattributes` keeps the splits file LF, `transformers==5.25.1` is pinned, and the stored fingerprint was migrated to the LF value. Mohandass's scores and choices are untouched. Checked: 23 tests pass, the notebook runs in a clean copy with 0 errors (it fails on unmodified `main`), and a CRLF copy of the splits file is accepted.
 - Open for Mohandass: recomputing Phase 3 on this Mac gives 0.9172 to 0.9199 for full-data embedding logistic regression at `C=100` depending on thread settings (his saved value is 0.9179), which straddles `C=10` at 0.9185. The frozen choice (`C=10`) stands, but the report should not present that margin as meaningful.
 - Open for Kevin: after this merges, `routing/baselines.py` should call `splits_sha256()` instead of hashing the file bytes itself.
+- Final submission (2026-12-06): wrote report sections 1, 2, 7, 10, Contributions, and References, and edited the teammates' drafts of 3, 5, 6, 8, and 9 into final form (no "to do" or "pending" notes left). The ablation now has test-set rows next to the full approach. The notebook gained the baselines' validation cell, the success-target check, the efficiency table, the test-set ablation, and the error-analysis examples, and was re-run top to bottom (27 code cells, 0 errors). The test evaluation was not re-run.
+- Checked: 112 tests pass; `--check` passes with 38 files, 8.3 MB unpacked (zip about 0.95 MB); every number in the report was matched against the notebook's output, and sentences that used derived numbers were reworded to quote printed ones.
+- Stated in the report and worth a second look by the team: the cost figure uses an assumed $0.10 per machine-hour; timings were taken under Python 3.14.7 on one laptop; the test set was scored in two runs (the nearest-neighbor rows were added after a code review, with nothing re-tuned).
