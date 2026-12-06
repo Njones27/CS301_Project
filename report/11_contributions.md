@@ -15,6 +15,6 @@
   predictions, the notebook's Evaluation metrics, Results, and Error analysis sections, and
   report sections 6 and 9.
 
-The team used AI assistants (including Claude Code) to draft code, tests, code reviews, report
+The team used AI assistants (Claude Code and Codex) to draft code, tests, code reviews, report
 text, and reviewer A's first pass of the label audit, and team members reviewed that work
 before it was merged.
