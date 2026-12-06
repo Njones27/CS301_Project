@@ -18,9 +18,9 @@ one fit per method.
 | **Embeddings + logistic regression (selected)** | **0.851 ± 0.011** | **0.853 ± 0.010** | **0.926** | **0.926** |
 
 The validated multi-neighbor setting is k=3 in the few-example condition and k=5 with full
-data. The nearest-neighbor setting that validation preferred is k=1 for few examples and k=5
-for full data, so the notebook's `knn` row repeats one of the two nearest-neighbor rows in each
-condition.
+data. The notebook's results table also has a `knn` row, the nearest-neighbor setting that
+validation preferred (k=1 for few examples, k=5 for full data). It repeats one of the two
+nearest-neighbor rows above in each condition, so it is not listed separately here.
 
 The selected model, logistic regression on the frozen sentence embeddings, is the best method
 in both conditions. With 10 examples per intent it scores 0.851 against 0.675 for TF-IDF

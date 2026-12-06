@@ -8,4 +8,4 @@ We also report accuracy and per-intent precision, recall, F1, and support. Accur
 
 For efficiency we report model-loading time, fitting time, mean and 95th-percentile latency per message, peak memory, and cost per 1,000 messages. Latency is measured on single-message predictions after 20 warm-up calls, over 300 calls, and for the embedding methods it includes encoding the message. Cost is the mean latency times 1,000 messages, priced at an assumed hourly hardware rate. Section 5.1 describes the procedure.
 
-We selected model settings using validation macro-F1 before evaluating the frozen configurations on the official test split. For few-shot models, we report mean macro-F1 and accuracy with sample standard deviations across five training seeds. For full-data models, we report the scores from one run per method.
+We selected model settings using validation macro-F1 before evaluating the frozen configurations on the official test split. For the few-example condition, we report mean macro-F1 and accuracy with sample standard deviations across five training seeds. For full-data models, we report the scores from one run per method.

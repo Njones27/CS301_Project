@@ -7,8 +7,9 @@ training data and few-shot settings with 10 or 30 examples per intent, and finds
 encoder-based classifiers beat BERT across three intent datasets, with the largest gains in
 the few-shot settings, while training in minutes on a single CPU. Our project follows the same
 idea of a frozen encoder with a light classifier on top and uses the same 10-per-intent
-setting. It differs in using a small, freely available encoder (all-MiniLM-L6-v2) with
-nearest-neighbor voting, and in comparing it against a lexical TF-IDF baseline on our own
+setting. It differs in using a small, freely available encoder (all-MiniLM-L6-v2), in
+choosing between nearest-neighbor voting and logistic regression on validation (logistic
+regression was selected), and in comparing against a lexical TF-IDF baseline on our own
 frozen splits, with test leakage removed and running time and cost reported alongside accuracy.
 
 **Label errors in BANKING77 (Ying and Thomas, 2022) [4].** This study used two automated methods

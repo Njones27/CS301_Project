@@ -75,6 +75,9 @@ def to_html(text):
     except ImportError:
         sys.exit("markdown-it-py is needed: pip install markdown-it-py")
     body = MarkdownIt("commonmark").enable("table").render(text)
+    # Let long names such as `top_up_by_bank_transfer_charge` wrap at underscores, so a table
+    # with several intent columns fits the page width.
+    body = re.sub(r"<code>([^<]*)</code>", lambda m: f"<code>{m[1].replace('_', '_<wbr>')}</code>", body)
     title = text.splitlines()[0][2:].strip()
     return (f"<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>{title}</title>"
             f"<style>{STYLE}</style></head>\n<body>\n{body}</body></html>\n")

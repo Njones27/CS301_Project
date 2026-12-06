@@ -28,7 +28,8 @@ between intents that overlap, such as the top-up and currency intents.
   say that a message fits none of them.
 - **Label noise.** Our audit and the published label-noise study both find wrong or unclear
   labels, including in the test set, which we left unchanged. Some counted errors are not
-  model errors, and some correct predictions may match a wrong label.
+  model errors (section 9 finds three where the same request carries two intents), and some
+  correct predictions may match a wrong label.
 - **Near-duplicates.** After removing exact matches, 87 near-duplicate pairs remain between
   training and test. They are separate messages, but a nearest-neighbor method can benefit
   from them.
