@@ -111,6 +111,14 @@ def test_good_tree_builds_the_expected_zip(repo, capsys):
         assert archive.testzip() is None
 
 
+def test_top_level_evaluation_script_goes_in_when_present(repo, capsys):
+    (repo / "run_evaluation.py").write_text("print('evaluate')\n", encoding="utf-8")
+    status, out = run(repo, capsys)
+    assert status == 0, out
+    with zipfile.ZipFile(repo / bs.DEFAULT_OUTPUT) as archive:
+        assert archive.namelist() == sorted(EXPECTED + ["run_evaluation.py"])
+
+
 def test_zip_bytes_do_not_depend_on_when_it_is_built(repo, capsys, tmp_path):
     first, second = tmp_path / "first.zip", tmp_path / "second.zip"
     assert run(repo, capsys, "--output", str(first))[0] == 0

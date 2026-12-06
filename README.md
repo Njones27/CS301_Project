@@ -124,7 +124,8 @@ report's headings, or does not end with the demo cell; when `requirements.txt` h
 without `==version`; when a file is over 5 MB (`--max-mb`); and when anything looks like an API
 key, token, or password. `WARNING` lines (a section with no code cell) do not stop the build.
 
-The zip holds the report, the notebook, `requirements.txt`, this README, `demo.py`, `routing/`,
+The zip holds the report, the notebook, `requirements.txt`, this README, `demo.py`,
+`run_evaluation.py` when it exists, `routing/`,
 `data/splits/`, `data/audit/`, `results/`, `scripts/`, and `tests/`. Downloads and caches
 (`data/raw/`, `data/cache/`, `.venv/`) never go in, and neither do exploratory Phase 3 reruns
 (`results/phase3/reruns/`). The script cannot read the report, so check

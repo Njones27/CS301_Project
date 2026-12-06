@@ -14,6 +14,9 @@ What goes in the zip (INCLUDE below), and why:
   them, and the handout asks that slow steps save results which a later cell loads.
 - `demo.py`, `scripts/`: the handout says extra scripts go in the zip with a README that
   explains how to run them, and the README does (`demo.py`, `scripts/run_notebook.py`).
+- `run_evaluation.py`, when it exists at the top level: it is the final test evaluation that
+  writes `results/phase4/`. It is optional here because it may live under `scripts/` instead,
+  which is collected anyway.
 - `tests/`: the README tells the reader to run `python -m pytest`, and `requirements.txt`
   pins pytest, so the command has to work from the unzipped folder.
 
@@ -48,6 +51,7 @@ NOTEBOOK = "banking77_routing.ipynb"
 REQUIREMENTS = "requirements.txt"
 INCLUDE = (NOTEBOOK, REQUIREMENTS, "README.md", "demo.py",
            "routing", "data/splits", "data/audit", "results", "scripts", "tests")
+OPTIONAL = ("run_evaluation.py",)  # top-level files that go in when present
 DEFAULT_OUTPUT = "submission.zip"
 DEFAULT_MAX_MB = 5.0
 
@@ -94,6 +98,7 @@ def collect(root, report=None, include=INCLUDE):
             files.update(found)
         else:
             problems.append(f"{name}: missing")
+    files.update({name: root / name for name in OPTIONAL if (root / name).is_file()})
     if report is None:
         problems.append("report: missing. Pass --report PATH (the assembled PDF or Word file)")
         return files, problems
