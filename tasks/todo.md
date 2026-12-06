@@ -13,6 +13,7 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 - [x] Draft of report section 4 (`report/04_data.md`)
 - [x] Blank label-audit sheets for two reviewers
 - [x] Saved tuning results load on every platform (branch `fix/portable-fingerprints`, 2026-12-02)
+- [x] `scripts/build_submission.py`: checks the submission checklist and builds the zip; tests in `tests/test_build_submission.py`
 
 ## Still to do (needs a person)
 
@@ -21,7 +22,7 @@ Team-wide plan: [WORK_BREAKDOWN.md](../WORK_BREAKDOWN.md).
 - [ ] After Kevin finishes sheet B, discuss disagreements and fill in the **[pending]** paragraph of `report/04_data.md`
 - [ ] Confirm the teammate assignments in `WORK_BREAKDOWN.md` with the team
 - [ ] Review Kevin's baseline code
-- [ ] At the end: restart and run all, build the zip
+- [ ] At the end: restart and run all, then `python scripts/build_submission.py --report <report>` (see README, "Building the submission")
 
 ## Review
 
