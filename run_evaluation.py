@@ -85,8 +85,7 @@ def main():
         })
         predictions.append(pd.DataFrame({
             **run,
-            "id": test.index,
-            "text": test_text,
+            "id": test.index,  # join to splits.test for the message text
             "true_label": actual,
             "predicted_label": predicted,
         }))
