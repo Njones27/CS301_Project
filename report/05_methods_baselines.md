@@ -1,25 +1,27 @@
-# 5. Methods: baselines and efficiency measurement (draft, Kevin)
+## 5. Methods
 
-All values below are printed in the Methods (baselines) section of `banking77_routing.ipynb`
-and saved in `results/phase2/`. This section covers Phase 2; Mohandass supplies the proposed
-approach separately.
+### 5.1 Baselines
+
+All values below are printed in the Methods section of `banking77_routing.ipynb` and saved in
+`results/phase2/`.
 
 Every method, baselines included, follows the same contract: `fit(texts, labels)` learns from
 a fitting set, and `predict(texts)` returns one intent name per message. Both baselines are run
 in both conditions: the full-data condition fits on the 7,982 training messages, and the
 few-example condition fits on each of the five 770-message samples (seeds 0 to 4).
 
-## Majority class
+#### Majority class
 
 The majority baseline predicts the most frequent intent in its fitting set for every message.
 In the few-example samples every intent has exactly 10 messages, so all 77 counts tie. Ties go
 to the alphabetically first intent, ignoring case: BANKING77 has one capitalized intent,
 `Refund_not_showing_up`, which plain string order would put ahead of every lowercase intent.
 With this rule the few-example baseline always predicts `activate_my_card`, and the full-data
-baseline predicts `card_payment_fee_charged`, the largest intent (150 messages). The kNN vote
-in Phase 3 breaks its ties in plain string order instead; both rules are fixed in advance.
+baseline predicts `card_payment_fee_charged`, the largest intent (150 messages). The
+nearest-neighbor vote in section 5.2 breaks its ties in plain string order instead; both rules
+were fixed in advance.
 
-## TF-IDF with logistic regression
+#### TF-IDF with logistic regression
 
 Each message is represented by TF-IDF weights over word unigrams and bigrams
 (`TfidfVectorizer(ngram_range=(1, 2))`, other settings at scikit-learn's defaults). The
@@ -28,11 +30,11 @@ no validation or test text shapes the features. A multinomial logistic regressio
 penalty (`LogisticRegression(C, max_iter=5000)`, lbfgs solver) is trained on these features.
 No run produced a convergence warning.
 
-## Choosing C on the validation set
+#### Choosing C on the validation set
 
 The regularization strength C was chosen from the fixed grid {0.01, 0.1, 1, 10, 100, 1000} by
 validation macro-F1 over all 77 intents (`f1_score(..., labels=splits.labels,
-average="macro", zero_division=0)`), the same objective Phase 3 uses. C was chosen separately
+average="macro", zero_division=0)`), the same objective used for the proposed approach. C was chosen separately
 for each condition. In the few-example condition, each C is scored by its mean over the five
 seeds, and one C is used for all five, rather than a different C per seed. An exact tie would
 go to the smaller C. The test set was never used.
@@ -47,22 +49,22 @@ go to the smaller C. The test set was never used.
 | 1000 | 0.6337 | 0.8610 |
 
 The chosen values are C = 10 for the few-example condition and C = 100 for full data. Neither
-lies at the edge of the grid. In the few-example condition C = 10 and C = 100 differ by only
-0.0002, so the choice there is effectively a tie. At the chosen settings, validation macro-F1
+lies at the edge of the grid. In the few-example condition C = 10 and C = 100 score 0.6431
+and 0.6429, so the choice there is effectively a tie. At the chosen settings, validation macro-F1
 is 0.6431 (sample SD 0.0118 over the five seeds) few-example and 0.8706 full data, while the
-majority baseline scores 0.0004 in both conditions. These are selection scores, slightly
+majority baseline scores 0.0004 and 0.0005. These are selection scores, slightly
 optimistic because C was chosen on the same validation set; the single test evaluation in
 section 7 gives the unbiased numbers. The choices are frozen in `results/phase2/selection.json`,
-which Phase 4 loads with `routing.baselines.load_selection()`.
+which the test evaluation loads with `routing.baselines.load_selection()`.
 
-## Measuring efficiency
+#### Measuring efficiency
 
-`routing/timing.py` measures every method the same way, baselines and Phase 3 alike:
+`routing/timing.py` measures every method the same way, baselines and embedding methods alike:
 
 - **Model-loading time:** constructing the model, which is where pretrained weights such as
   a sentence encoder are loaded.
-- **Fit time:** one `fit` call on the whole fitting set (for Phase 3, encoding and indexing
-  the labeled messages).
+- **Fit time:** one `fit` call on the whole fitting set (for the embedding methods, encoding
+  and indexing the labeled messages).
 - **Latency per message:** `predict` on one message at a time, as a router sees traffic.
   Twenty warm-up calls are not counted; we report the mean and the 95th percentile over the
   next 300 calls. All messages come from a fixed random sample of the validation set.
@@ -70,20 +72,17 @@ which Phase 4 loads with `routing.baselines.load_selection()`.
   level before the model was loaded. Each method is measured in its own fresh process, so the
   number is not inflated by earlier work. For full-data TF-IDF this peak is reached while
   fitting (the solver), not while routing messages.
-- **Cost per 1,000 messages:** mean latency × 1,000 messages, priced at an hourly hardware rate
-  of **[pending: rate and its source]**. This assumes the machine handles messages one after
+- **Cost per 1,000 messages:** mean latency × 1,000 messages, priced at an hourly hardware rate.
+  We assumed $0.10 per machine-hour; this is a round figure of our own for a small CPU machine,
+  not a quoted price, and the cost scales in proportion to it. This assumes the machine handles messages one after
   another and does nothing else. No method uses a paid API.
 
-Phase 3 routers are timed through `routing.timing:timing_router`, which turns the embedding
+The embedding routers are timed through `routing.timing:timing_router`, which turns the embedding
 cache off and loads the encoder in the constructor, so loading is not counted as fit time and
 every prediction includes encoding. Few-example timings use seed 0, since the five samples have
 the same size. Results for every method are saved to `results/phase2/timing.csv`
-and reported in section 7, with the hardware they ran on **[pending: final machine]**.
+and reported in section 7. They were measured on one team member's laptop (AMD Ryzen AI 7 350,
+16 logical CPUs, Windows 11, CPU inference) under Python 3.14.7, which is newer than the
+Python 3.12 environment pinned in `requirements.txt`.
 Timings vary by up to about 2× between runs on the same machine, so they are given as
 approximate.
-
-## Sources to merge into the team's References
-
-- scikit-learn. [TfidfVectorizer API](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html).
-- scikit-learn. [LogisticRegression API](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html) (already listed by Phase 3).
-- scikit-learn. [f1_score API](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html) (already listed by Phase 3).
